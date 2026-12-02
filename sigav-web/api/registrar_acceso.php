@@ -51,7 +51,7 @@ function guardarEvidenciaFisica(?string $raw, string $prefijo, string $placa): ?
 
         $dirDestino = __DIR__ . '/../assets/img/evidencias';
         if (!is_dir($dirDestino)) {
-            mkdir($dirDestino, 0775, true);
+            @mkdir($dirDestino, 0775, true);
         }
 
         $placaLimpia   = preg_replace('/[^A-Za-z0-9]/', '', $placa) ?: 'SINPLACA';
@@ -59,7 +59,7 @@ function guardarEvidenciaFisica(?string $raw, string $prefijo, string $placa): ?
         $nombreArchivo = "{$prefijo}_{$placaLimpia}_" . time() . "_{$sufijoUnico}.{$ext}";
         $rutaCompleta  = $dirDestino . '/' . $nombreArchivo;
 
-        if (file_put_contents($rutaCompleta, $binario) === false) {
+        if (@file_put_contents($rutaCompleta, $binario) === false) {
             return null;
         }
         return $nombreArchivo;
@@ -90,18 +90,23 @@ try {
     $puerta         = htmlspecialchars(trim((string) ($input['puerta'] ?? 'Cámara Principal')));
     $raw_panoramica = (string) ($input['foto_panoramica'] ?? $input['evidencia_ingreso_foto'] ?? $input['evidencia_salida_foto'] ?? '');
     $raw_placa      = (string) ($input['foto_placa'] ?? $input['evidencia_ingreso_placa'] ?? '');
+    $raw_chofer     = (string) ($input['foto_chofer'] ?? $input['evidencia_chofer'] ?? '');
 
     $sentido = strtolower(trim((string) ($input['sentido'] ?? 'auto'))); // "ingreso", "salida" o "auto"
+    $esEtiquetaGenerica = in_array($placa, ['SIN_PLACA', 'PEATON', 'BICICLETA'], true);
 
-    // Verificar si la placa tiene una visita abierta (ya está adentro)
-    $stmt = $pdo->prepare("
-        SELECT id FROM bitacora_accesos 
-        WHERE placa = :placa AND hora_salida IS NULL
-        ORDER BY hora_ingreso DESC
-        LIMIT 1
-    ");
-    $stmt->execute([':placa' => $placa]);
-    $visitaAbierta = $stmt->fetch();
+    // Verificar si la placa tiene una visita abierta (solo aplica a placas reales, no etiquetas genéricas)
+    $visitaAbierta = false;
+    if (!$esEtiquetaGenerica) {
+        $stmt = $pdo->prepare("
+            SELECT id FROM bitacora_accesos 
+            WHERE placa = :placa AND hora_salida IS NULL
+            ORDER BY hora_ingreso DESC
+            LIMIT 1
+        ");
+        $stmt->execute([':placa' => $placa]);
+        $visitaAbierta = $stmt->fetch();
+    }
 
     $esSalida = false;
     if ($sentido === 'salida') {
@@ -109,7 +114,7 @@ try {
     } elseif ($sentido === 'ingreso') {
         $esSalida = false;
     } else {
-        // Fallback: Adivinar por estado (comportamiento anterior)
+        // Fallback: Adivinar por estado
         $esSalida = $visitaAbierta ? true : false;
     }
 
@@ -171,32 +176,59 @@ try {
         // Guardar evidencias fotográficas físicas en disco (RF8)
         $archivoIngreso = guardarEvidenciaFisica($raw_panoramica, 'ingreso', $placa);
         $archivoPlaca   = guardarEvidenciaFisica($raw_placa, 'placa', $placa);
+        $archivoChofer  = guardarEvidenciaFisica($raw_chofer, 'chofer', $placa);
+
+        // Asegurar que la columna evidencia_chofer existe en MySQL y MariaDB
+        try {
+            $colCheck = $pdo->query("SHOW COLUMNS FROM bitacora_accesos LIKE 'evidencia_chofer'");
+            if (!$colCheck || !$colCheck->fetch()) {
+                $pdo->exec("ALTER TABLE bitacora_accesos ADD COLUMN evidencia_chofer VARCHAR(255) NULL AFTER evidencia_ingreso_placa");
+            }
+        } catch (Exception $ignored) {}
 
         // Clasificación de alerta diferenciada por niveles (RF10):
-        // 0 = PERMITIDO (Verde), 1 = NO EMPADRONADO (Rojo), 2 = DENEGADO (Naranja), 3 = LISTA NEGRA (Negro)
-        $stmtPadron = $pdo->prepare("
-            SELECT estado_acceso FROM padron_vehicular WHERE placa = :placa
-        ");
-        $stmtPadron->execute([':placa' => $placa]);
-        $padron = $stmtPadron->fetch();
-
-        if (!$padron) {
-            $alerta = 1; // 1 = ROJO (No Empadronado)
-        } elseif ($padron['estado_acceso'] === 'DENEGADO') {
-            $alerta = 2; // 2 = NARANJA (Restringido / Denegado)
-        } elseif ($padron['estado_acceso'] === 'LISTA_NEGRA') {
-            $alerta = 3; // 3 = NEGRO (Lista Negra / Boletinado)
+        // 0 = PERMITIDO, 1 = NO EMPADRONADO / SIN_PLACA, 2 = DENEGADO / PEATON, 3 = LISTA NEGRA
+        if ($placa === 'SIN_PLACA') {
+            $alerta = 1; // Alerta Roja: Vehículo sospechoso sin placa visible
+        } elseif ($placa === 'PEATON') {
+            $alerta = 2; // Alerta Naranja: Peatón no autorizado en carril de vehículos
+        } elseif ($placa === 'BICICLETA') {
+            $alerta = 0; // Permitido: Movilidad activa
         } else {
-            $alerta = 0; // 0 = VERDE (Permitido)
+            $placaClean = preg_replace('/[^A-Za-z0-9]/', '', $placa);
+            $stmtPadron = $pdo->prepare("
+                SELECT estado_acceso, tipo_vehiculo FROM padron_vehicular 
+                WHERE REPLACE(placa, '-', '') = :placaClean OR placa = :placa
+                LIMIT 1
+            ");
+            $stmtPadron->execute([':placaClean' => $placaClean, ':placa' => $placa]);
+            $padron = $stmtPadron->fetch();
+
+            if (!$padron) {
+                $alerta = 1; // 1 = ROJO (No Empadronado)
+            } elseif ($padron['estado_acceso'] === 'LISTA_NEGRA') {
+                $alerta = 3; // 3 = NEGRO (Lista Negra / Boletinado)
+            } elseif ($padron['estado_acceso'] === 'DENEGADO') {
+                $alerta = 2; // 2 = NARANJA (Restringido / Denegado)
+            } else {
+                // Verificar inconsistencia de tipo (ej: Moto usando placa de Auto o viceversa)
+                $padronEsMoto = stripos((string) ($padron['tipo_vehiculo'] ?? ''), 'moto') !== false;
+                $iaEsMoto     = stripos($tipo_vehiculo, 'moto') !== false;
+                if ($tipo_vehiculo !== '' && !empty($padron['tipo_vehiculo']) && ($padronEsMoto !== $iaEsMoto)) {
+                    $alerta = 2; // Inconsistencia detectada (posible placa clonada/cambiada)
+                } else {
+                    $alerta = 0; // 0 = VERDE (Permitido)
+                }
+            }
         }
 
         $stmt = $pdo->prepare("
             INSERT INTO bitacora_accesos 
                 (placa, tipo_vehiculo_ia, color_vehiculo, confianza_ia, hora_ingreso, puerta_ingreso, 
-                 evidencia_ingreso_foto, evidencia_ingreso_placa, alerta_disparada)
+                 evidencia_ingreso_foto, evidencia_ingreso_placa, evidencia_chofer, alerta_disparada)
             VALUES 
                 (:placa, :tipo, :color, :confianza, NOW(), :puerta, 
-                 :foto_panoramica, :foto_placa, :alerta)
+                 :foto_panoramica, :foto_placa, :foto_chofer, :alerta)
         ");
         $stmt->execute([
             ':placa'           => $placa,
@@ -206,6 +238,7 @@ try {
             ':puerta'          => $puerta,
             ':foto_panoramica' => $archivoIngreso,
             ':foto_placa'      => $archivoPlaca,
+            ':foto_chofer'     => $archivoChofer,
             ':alerta'          => $alerta,
         ]);
 
@@ -213,14 +246,15 @@ try {
         $statusMsg = ($alerta > 0) ? 'ALERTA' : 'INGRESO';
 
         echo json_encode([
-            'status'          => $statusMsg,
-            'message'         => "Ingreso registrado para placa {$placa}.",
-            'id'              => $newId,
-            'alerta'          => ($alerta > 0),
-            'nivel_alerta'    => $alerta,
-            'color_vehiculo'  => $color_vehiculo,
-            'evidencia_foto'  => $archivoIngreso,
-            'evidencia_placa' => $archivoPlaca,
+            'status'           => $statusMsg,
+            'message'          => "Ingreso registrado para placa {$placa}.",
+            'id'               => $newId,
+            'alerta'           => ($alerta > 0),
+            'nivel_alerta'     => $alerta,
+            'color_vehiculo'   => $color_vehiculo,
+            'evidencia_foto'   => $archivoIngreso,
+            'evidencia_placa'  => $archivoPlaca,
+            'evidencia_chofer' => $archivoChofer,
         ]);
     }
 

@@ -19,7 +19,7 @@ try {
     $stmt = $pdo->prepare("
         SELECT placa, tipo_vehiculo_ia, color_vehiculo, confianza_ia,
                hora_ingreso, puerta_ingreso,
-               evidencia_ingreso_foto, evidencia_ingreso_placa,
+               evidencia_ingreso_foto, evidencia_ingreso_placa, evidencia_chofer,
                hora_salida, puerta_salida, evidencia_salida_foto,
                alerta_disparada
         FROM bitacora_accesos

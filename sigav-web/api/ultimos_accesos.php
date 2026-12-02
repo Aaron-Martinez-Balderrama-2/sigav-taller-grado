@@ -8,6 +8,22 @@ require_once __DIR__ . '/../config/database.php';
 
 try {
     $pdo = getDBConnection();
+    $mode = strtolower(trim((string) ($_GET['mode'] ?? '')));
+
+    if ($mode === 'sync') {
+        $stmt = $pdo->query("
+            SELECT id, placa, tipo_vehiculo_ia, color_vehiculo, confianza_ia,
+                   hora_ingreso, puerta_ingreso,
+                   hora_salida, puerta_salida,
+                   alerta_disparada
+            FROM bitacora_accesos
+            ORDER BY COALESCE(hora_salida, hora_ingreso) DESC, id DESC
+            LIMIT 15
+        ");
+        echo json_encode($stmt->fetchAll());
+        exit;
+    }
+
     $lastId = (int) ($_GET['last_id'] ?? 0);
 
     $stmt = $pdo->prepare("

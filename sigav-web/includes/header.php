@@ -10,6 +10,8 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
+require_once __DIR__ . '/icons.php';
+
 $isAdmin = (($_SESSION['user_role'] ?? '') === 'Administrador') || ((int) ($_SESSION['id_rol'] ?? 0) === 1);
 
 if (!empty($requireAdmin) && !$isAdmin) {
@@ -55,22 +57,25 @@ $userInitial = strtoupper(substr($userName, 0, 1));
         <nav class="sidebar-nav">
             <span class="nav-section">Monitoreo</span>
             <a href="dashboard.php" class="nav-link <?php echo $currentPage === 'dashboard' ? 'active' : ''; ?>" id="nav-dashboard">
-                <span class="nav-icon">📊</span> Monitor en Vivo
+                <span class="nav-icon"><?php echo sigav_icon('activity', 18); ?></span> Monitor en Vivo
             </a>
             <a href="bitacora.php" class="nav-link <?php echo $currentPage === 'bitacora' ? 'active' : ''; ?>" id="nav-bitacora">
-                <span class="nav-icon">📋</span> Bitácora Histórica
+                <span class="nav-icon"><?php echo sigav_icon('clipboard', 18); ?></span> Bitácora Histórica
+            </a>
+            <a href="demostracion.php" class="nav-link <?php echo $currentPage === 'demostracion' ? 'active' : ''; ?>" id="nav-demostracion">
+                <span class="nav-icon"><?php echo sigav_icon('cpu', 18); ?></span> Demostración IA
             </a>
 
             <span class="nav-section"><?php echo $isAdmin ? 'Administración' : 'Consulta'; ?></span>
             <a href="padron.php" class="nav-link <?php echo $currentPage === 'padron' ? 'active' : ''; ?>" id="nav-padron">
-                <span class="nav-icon">🚗</span> Padrón Vehicular
+                <span class="nav-icon"><?php echo sigav_icon('car', 18); ?></span> Padrón Vehicular
             </a>
             <?php if ($isAdmin): ?>
             <a href="camaras.php" class="nav-link <?php echo $currentPage === 'camaras' ? 'active' : ''; ?>" id="nav-camaras">
-                <span class="nav-icon">📹</span> Gestión de Cámaras
+                <span class="nav-icon"><?php echo sigav_icon('video', 18); ?></span> Gestión de Cámaras
             </a>
             <a href="usuarios.php" class="nav-link <?php echo $currentPage === 'usuarios' ? 'active' : ''; ?>" id="nav-usuarios">
-                <span class="nav-icon">👤</span> Gestión de Usuarios
+                <span class="nav-icon"><?php echo sigav_icon('user', 18); ?></span> Gestión de Usuarios
             </a>
             <?php endif; ?>
         </nav>
@@ -89,17 +94,21 @@ $userInitial = strtoupper(substr($userName, 0, 1));
     <div class="main-content">
         <header class="top-header">
             <div style="display:flex;align-items:center;gap:10px">
-                <button class="hamburger-btn" onclick="toggleSidebar()" id="hamburgerBtn" aria-label="Menú">☰</button>
+                <button class="hamburger-btn" onclick="toggleSidebar()" id="hamburgerBtn" aria-label="Menú">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
                 <span class="page-title" id="pageTitle"><?php echo ucfirst($currentPage); ?></span>
             </div>
             <div class="header-actions">
                 <div class="live-indicator" id="liveIndicator">
                     <span class="live-dot"></span> EN VIVO
                 </div>
-                <button class="theme-toggle" onclick="toggleTheme()" id="themeToggleBtn" title="Cambiar tema" aria-label="Cambiar tema">
-                    <span id="themeIcon">☀️</span>
+                <button class="theme-toggle" onclick="toggleTheme()" id="themeToggleBtn" title="Cambiar tema" aria-label="Cambiar tema" style="display:inline-flex;align-items:center;justify-content:center;">
+                    <span id="themeIcon" style="display:inline-flex;align-items:center;"><?php echo sigav_icon('sun', 16); ?></span>
                 </button>
-                <a href="../index.php?logout=1" class="btn btn-sm btn-outline" id="logoutBtn">Salir</a>
+                <a href="../index.php?logout=1" class="btn btn-sm btn-outline" id="logoutBtn" style="display:inline-flex;align-items:center;gap:5px;">
+                    <?php echo sigav_icon('log-out', 14); ?> Salir
+                </a>
             </div>
         </header>
 

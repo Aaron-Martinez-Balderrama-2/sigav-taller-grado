@@ -1,0 +1,7 @@
+{
+    auto_https disable_redirects
+}
+
+sigav.136-80-101-208.sslip.io {
+    reverse_proxy sigav-web:80
+}

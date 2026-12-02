@@ -87,6 +87,7 @@ CREATE TABLE IF NOT EXISTS bitacora_accesos (
     puerta_ingreso VARCHAR(50) NOT NULL,
     evidencia_ingreso_foto VARCHAR(255) DEFAULT NULL,
     evidencia_ingreso_placa VARCHAR(255) DEFAULT NULL,
+    evidencia_chofer VARCHAR(255) DEFAULT NULL,
     hora_salida DATETIME DEFAULT NULL,
     puerta_salida VARCHAR(50) DEFAULT NULL,
     evidencia_salida_foto VARCHAR(255) DEFAULT NULL,

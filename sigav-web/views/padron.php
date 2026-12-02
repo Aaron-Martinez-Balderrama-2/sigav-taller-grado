@@ -81,10 +81,10 @@ $vehiculos = $stmt->fetchAll();
 <!-- Tabla del Padrón -->
 <div class="table-wrapper">
     <div class="table-header">
-        <h3>🚗 Padrón Vehicular (<?php echo count($vehiculos); ?>)</h3>
+        <h3 style="display:flex;align-items:center;gap:8px;"><?php echo sigav_icon('car', 20); ?> Padrón Vehicular (<?php echo count($vehiculos); ?>)</h3>
         <div class="table-actions">
             <form method="GET" action="" class="table-search">
-                <span class="search-icon">🔍</span>
+                <span class="search-icon" style="display:flex;align-items:center;"><?php echo sigav_icon('search', 14); ?></span>
                 <input type="text" name="q" id="padronSearchInput" placeholder="Buscar placa o propietario..."
                        value="<?php echo $search; ?>">
             </form>
@@ -133,7 +133,7 @@ $vehiculos = $stmt->fetchAll();
                         <?php if ($isAdmin): ?>
                         <td>
                             <button type="button" class="btn btn-outline btn-sm"
-                                    style="padding:4px 10px;font-size:0.74rem;"
+                                    style="padding:4px 10px;font-size:0.74rem;display:inline-flex;align-items:center;gap:4px;"
                                     data-placa="<?php echo htmlspecialchars($v['placa'], ENT_QUOTES, 'UTF-8'); ?>"
                                     data-tipo="<?php echo htmlspecialchars($v['tipo_vehiculo'] ?? 'Auto', ENT_QUOTES, 'UTF-8'); ?>"
                                     data-propietario="<?php echo htmlspecialchars($v['propietario'], ENT_QUOTES, 'UTF-8'); ?>"
@@ -141,7 +141,8 @@ $vehiculos = $stmt->fetchAll();
                                     data-facultad="<?php echo htmlspecialchars($v['facultad'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
                                     data-estado="<?php echo htmlspecialchars($v['estado_acceso'] ?? 'PERMITIDO', ENT_QUOTES, 'UTF-8'); ?>"
                                     onclick="openEditVehicle(this)">
-                                ✏️ Editar
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                Editar
                             </button>
                         </td>
                         <?php endif; ?>
@@ -203,9 +204,9 @@ $vehiculos = $stmt->fetchAll();
                     <div class="form-group">
                         <label for="estado_acceso">Estado de Acceso</label>
                         <select id="estado_acceso" name="estado_acceso">
-                            <option value="PERMITIDO">✅ Permitido</option>
-                            <option value="DENEGADO">⚠️ Denegado</option>
-                            <option value="LISTA_NEGRA">⛔ Lista Negra</option>
+                            <option value="PERMITIDO">Permitido</option>
+                            <option value="DENEGADO">Denegado</option>
+                            <option value="LISTA_NEGRA">Lista Negra</option>
                         </select>
                     </div>
                 </div>

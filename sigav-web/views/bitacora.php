@@ -134,10 +134,10 @@ $resetHref   = ($vista === 'galeria') ? 'bitacora.php?vista=galeria' : 'bitacora
 
 <div class="table-wrapper">
     <div class="table-header">
-        <h3>📋 Bitácora Histórica de Accesos (<?php echo $total; ?>)</h3>
+        <h3 style="display:flex;align-items:center;gap:8px;"><?php echo sigav_icon('clipboard', 20); ?> Bitácora Histórica de Accesos (<?php echo $total; ?>)</h3>
         <div class="table-actions">
             <div class="table-search">
-                <span class="search-icon">🔍</span>
+                <span class="search-icon" style="display:flex;align-items:center;"><?php echo sigav_icon('search', 14); ?></span>
                 <input type="text" form="advancedFiltersForm" name="q" id="searchInput" placeholder="Buscar por placa..."
                        value="<?php echo htmlspecialchars($search); ?>">
             </div>
@@ -147,21 +147,21 @@ $resetHref   = ($vista === 'galeria') ? 'bitacora.php?vista=galeria' : 'bitacora
                         class="view-switch-btn <?php echo $vista === 'tabla' ? 'active' : ''; ?>"
                         id="btnVistaTabla"
                         onclick="setBitacoraView('tabla')"
-                        title="Vista en Tabla">
-                    📋 Tabla
+                        title="Vista en Tabla" style="display:inline-flex;align-items:center;gap:5px;">
+                    <?php echo sigav_icon('clipboard', 13); ?> Tabla
                 </button>
                 <button type="button"
                         class="view-switch-btn <?php echo $vista === 'galeria' ? 'active' : ''; ?>"
                         id="btnVistaGaleria"
                         onclick="setBitacoraView('galeria')"
-                        title="Vista en Galería">
-                    🖼️ Galería
+                        title="Vista en Galería" style="display:inline-flex;align-items:center;gap:5px;">
+                    <?php echo sigav_icon('image', 13); ?> Galería
                 </button>
             </div>
 
             <button type="button" class="btn btn-outline btn-sm filter-toggle-btn <?php echo $filtrosActivosCount > 0 ? 'active' : ''; ?>" 
-                    id="toggleFiltrosBtn" onclick="toggleAdvancedFilters()">
-                🎛️ Filtros Avanzados <?php if ($filtrosActivosCount > 0): ?><span class="filter-badge-count"><?php echo $filtrosActivosCount; ?></span><?php endif; ?> <span id="filterToggleIcon"><?php echo $filtrosActivosCount > 0 ? '▴' : '▾'; ?></span>
+                    id="toggleFiltrosBtn" onclick="toggleAdvancedFilters()" style="display:inline-flex;align-items:center;gap:6px;">
+                <?php echo sigav_icon('filter', 14); ?> Filtros Avanzados <?php if ($filtrosActivosCount > 0): ?><span class="filter-badge-count"><?php echo $filtrosActivosCount; ?></span><?php endif; ?> <span id="filterToggleIcon"><?php echo $filtrosActivosCount > 0 ? '▴' : '▾'; ?></span>
             </button>
 
             <?php if ($filtrosActivosCount > 0 || $search !== ''): ?>
@@ -171,8 +171,8 @@ $resetHref   = ($vista === 'galeria') ? 'bitacora.php?vista=galeria' : 'bitacora
             <?php endif; ?>
 
             <a href="../api/exportar_reporte.php?<?php echo htmlspecialchars($filterQuery); ?>"
-               class="btn btn-primary btn-sm" id="exportCsvBtn" style="text-decoration:none;">
-                📥 Exportar CSV
+               class="btn btn-primary btn-sm" id="exportCsvBtn" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+                <?php echo sigav_icon('download', 14); ?> Exportar CSV
             </a>
         </div>
     </div>
@@ -183,28 +183,28 @@ $resetHref   = ($vista === 'galeria') ? 'bitacora.php?vista=galeria' : 'bitacora
             <input type="hidden" name="vista" id="vistaInput" value="<?php echo htmlspecialchars($vista); ?>">
             <div class="filters-grid">
                 <div class="filter-group">
-                    <label>📅 Fecha Desde</label>
+                    <label>Fecha Desde</label>
                     <input type="date" name="fecha_inicio" class="filter-control-v2"
                            value="<?php echo htmlspecialchars($fechaInicio); ?>">
                 </div>
                 <div class="filter-group">
-                    <label>📅 Fecha Hasta</label>
+                    <label>Fecha Hasta</label>
                     <input type="date" name="fecha_fin" class="filter-control-v2"
                            value="<?php echo htmlspecialchars($fechaFin); ?>">
                 </div>
                 <div class="filter-group">
-                    <label>🚨 Nivel de Alerta</label>
+                    <label>Nivel de Alerta</label>
                     <select name="alerta" class="filter-control-v2">
                         <option value="" <?php echo $alertaFiltro === '' ? 'selected' : ''; ?>>Todos los estados</option>
-                        <option value="0" <?php echo $alertaFiltro === '0' ? 'selected' : ''; ?>>✅ Permitido (OK)</option>
-                        <option value="con_alerta" <?php echo $alertaFiltro === 'con_alerta' ? 'selected' : ''; ?>>🚨 Todas las Alertas</option>
-                        <option value="1" <?php echo $alertaFiltro === '1' ? 'selected' : ''; ?>>🔴 No Empadronado</option>
-                        <option value="2" <?php echo $alertaFiltro === '2' ? 'selected' : ''; ?>>🟠 Acceso Denegado</option>
-                        <option value="3" <?php echo $alertaFiltro === '3' ? 'selected' : ''; ?>>⚫ Lista Negra</option>
+                        <option value="0" <?php echo $alertaFiltro === '0' ? 'selected' : ''; ?>>Permitido (OK)</option>
+                        <option value="con_alerta" <?php echo $alertaFiltro === 'con_alerta' ? 'selected' : ''; ?>>Todas las Alertas</option>
+                        <option value="1" <?php echo $alertaFiltro === '1' ? 'selected' : ''; ?>>No Empadronado</option>
+                        <option value="2" <?php echo $alertaFiltro === '2' ? 'selected' : ''; ?>>Acceso Denegado</option>
+                        <option value="3" <?php echo $alertaFiltro === '3' ? 'selected' : ''; ?>>Lista Negra</option>
                     </select>
                 </div>
                 <div class="filter-group">
-                    <label>🚪 Garita / Puerta</label>
+                    <label>Garita / Puerta</label>
                     <select name="puerta" class="filter-control-v2">
                         <option value="" <?php echo $puertaFiltro === '' ? 'selected' : ''; ?>>Todas las puertas</option>
                         <option value="Puerta 1 - Av. Busch" <?php echo $puertaFiltro === 'Puerta 1 - Av. Busch' ? 'selected' : ''; ?>>Puerta 1 - Av. Busch</option>
@@ -214,7 +214,7 @@ $resetHref   = ($vista === 'galeria') ? 'bitacora.php?vista=galeria' : 'bitacora
                     </select>
                 </div>
                 <div class="filter-group">
-                    <label>🚗 Tipo de Vehículo</label>
+                    <label>Tipo de Vehículo</label>
                     <select name="tipo" class="filter-control-v2">
                         <option value="" <?php echo $tipoFiltro === '' ? 'selected' : ''; ?>>Todos los tipos</option>
                         <option value="car" <?php echo $tipoFiltro === 'car' ? 'selected' : ''; ?>>Auto (car)</option>
@@ -224,7 +224,7 @@ $resetHref   = ($vista === 'galeria') ? 'bitacora.php?vista=galeria' : 'bitacora
                     </select>
                 </div>
                 <div class="filter-group">
-                    <label>🎨 Color del Vehículo</label>
+                    <label>Color del Vehículo</label>
                     <select name="color" class="filter-control-v2">
                         <option value="" <?php echo $colorFiltro === '' ? 'selected' : ''; ?>>Todos los colores</option>
                         <option value="Blanco" <?php echo $colorFiltro === 'Blanco' ? 'selected' : ''; ?>>Blanco</option>
@@ -239,11 +239,11 @@ $resetHref   = ($vista === 'galeria') ? 'bitacora.php?vista=galeria' : 'bitacora
                     </select>
                 </div>
                 <div class="filter-group">
-                    <label>⏱️ Estado de Permanencia</label>
+                    <label>Estado de Permanencia</label>
                     <select name="permanencia" class="filter-control-v2">
                         <option value="" <?php echo $permanenciaFiltro === '' ? 'selected' : ''; ?>>Todos los tránsitos</option>
-                        <option value="adentro" <?php echo $permanenciaFiltro === 'adentro' ? 'selected' : ''; ?>>🟢 Solo Adentro (En Campus)</option>
-                        <option value="salida" <?php echo $permanenciaFiltro === 'salida' ? 'selected' : ''; ?>>🔵 Visitas Cerradas (Ya salieron)</option>
+                        <option value="adentro" <?php echo $permanenciaFiltro === 'adentro' ? 'selected' : ''; ?>>Solo Adentro (En Campus)</option>
+                        <option value="salida" <?php echo $permanenciaFiltro === 'salida' ? 'selected' : ''; ?>>Visitas Cerradas (Ya salieron)</option>
                     </select>
                 </div>
             </div>
@@ -259,11 +259,11 @@ $resetHref   = ($vista === 'galeria') ? 'bitacora.php?vista=galeria' : 'bitacora
                 <div style="display:flex;gap:8px;align-items:center;">
                     <?php if ($filtrosActivosCount > 0 || $search !== ''): ?>
                         <a href="<?php echo htmlspecialchars($resetHref); ?>" class="btn btn-outline btn-sm js-reset-filters-link" style="text-decoration:none;">
-                            🗑️ Limpiar Todo
+                            Limpiar Todo
                         </a>
                     <?php endif; ?>
-                    <button type="submit" class="btn btn-primary btn-sm">
-                        🔍 Aplicar Filtros
+                    <button type="submit" class="btn btn-primary btn-sm" style="display:inline-flex;align-items:center;gap:6px;">
+                        <?php echo sigav_icon('search', 14); ?> Aplicar Filtros
                     </button>
                 </div>
             </div>
@@ -299,21 +299,21 @@ $resetHref   = ($vista === 'galeria') ? 'bitacora.php?vista=galeria' : 'bitacora
                 <?php foreach ($registros as $r): ?>
                     <?php
                     $nivel = (int) ($r['alerta_disparada'] ?? 0);
-                    $rowClass = '';
+                    $rowClass = 'row-authorized';
                     $badgeClass = 'badge-green';
                     $badgeLabel = 'OK';
                     if ($nivel === 1) {
-                        $rowClass = 'alert-red';
+                        $rowClass = '';
                         $badgeClass = 'badge-red';
-                        $badgeLabel = '🚨 NO EMPADRONADO';
+                        $badgeLabel = 'NO EMPADRONADO';
                     } elseif ($nivel === 2) {
                         $rowClass = 'alert-orange';
                         $badgeClass = 'badge-amber';
-                        $badgeLabel = '⚠️ ACCESO DENEGADO';
+                        $badgeLabel = 'ACCESO DENEGADO';
                     } elseif ($nivel === 3) {
                         $rowClass = 'alert-black';
                         $badgeClass = 'badge-dark';
-                        $badgeLabel = '⛔ LISTA NEGRA';
+                        $badgeLabel = 'LISTA NEGRA';
                     }
                     $rid = (int) $r['id'];
                     ?>
@@ -325,7 +325,9 @@ $resetHref   = ($vista === 'galeria') ? 'bitacora.php?vista=galeria' : 'bitacora
                                 <button type="button" class="btn-icon-edit"
                                         id="edit-plate-btn-<?php echo $rid; ?>"
                                         title="Corregir lectura de placa"
-                                        onclick="openCorregirModal(<?php echo $rid; ?>, '<?php echo htmlspecialchars($r['placa'], ENT_QUOTES, 'UTF-8'); ?>')">✏️</button>
+                                        onclick="openCorregirModal(<?php echo $rid; ?>, '<?php echo htmlspecialchars($r['placa'], ENT_QUOTES, 'UTF-8'); ?>')">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                </button>
                             </span>
                         </td>
                         <td><?php echo htmlspecialchars($r['tipo_vehiculo_ia'] ?: '-'); ?></td>
@@ -339,7 +341,10 @@ $resetHref   = ($vista === 'galeria') ? 'bitacora.php?vista=galeria' : 'bitacora
                             <span class="badge <?php echo $badgeClass; ?>" id="status-badge-<?php echo $rid; ?>"><?php echo $badgeLabel; ?></span>
                         </td>
                         <td>
-                            <button type="button" class="btn btn-sm btn-outline" onclick="showEvidence(<?php echo $rid; ?>)">📷 Ver</button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="showEvidence(<?php echo $rid; ?>)" style="display:inline-flex;align-items:center;gap:4px;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                                Ver
+                            </button>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -359,37 +364,41 @@ $resetHref   = ($vista === 'galeria') ? 'bitacora.php?vista=galeria' : 'bitacora
                 <?php foreach ($registros as $r): ?>
                     <?php
                     $nivel = (int) ($r['alerta_disparada'] ?? 0);
-                    $rowClass = '';
+                    $rowClass = 'row-authorized';
                     $badgeClass = 'badge-green';
                     $badgeLabel = 'OK';
                     if ($nivel === 1) {
-                        $rowClass = 'alert-red';
+                        $rowClass = '';
                         $badgeClass = 'badge-red';
-                        $badgeLabel = '🚨 NO EMPADRONADO';
+                        $badgeLabel = 'NO EMPADRONADO';
                     } elseif ($nivel === 2) {
                         $rowClass = 'alert-orange';
                         $badgeClass = 'badge-amber';
-                        $badgeLabel = '⚠️ ACCESO DENEGADO';
+                        $badgeLabel = 'ACCESO DENEGADO';
                     } elseif ($nivel === 3) {
                         $rowClass = 'alert-black';
                         $badgeClass = 'badge-dark';
-                        $badgeLabel = '⛔ LISTA NEGRA';
+                        $badgeLabel = 'LISTA NEGRA';
                     }
                     $rid = (int) $r['id'];
 
                     $slides = [];
                     $ingUrl = resolveBitacoraEvidenceUrl($r['evidencia_ingreso_foto'] ?? null);
                     $plaUrl = resolveBitacoraEvidenceUrl($r['evidencia_ingreso_placa'] ?? null);
+                    $choUrl = resolveBitacoraEvidenceUrl($r['evidencia_chofer'] ?? null);
                     $salUrl = resolveBitacoraEvidenceUrl($r['evidencia_salida_foto'] ?? null);
 
                     if ($ingUrl !== '') {
-                        $slides[] = ['src' => $ingUrl, 'short' => 'Ingreso', 'title' => '📸 Ingreso', 'kind' => 'panoramica'];
+                        $slides[] = ['src' => $ingUrl, 'short' => 'Ingreso', 'title' => 'Ingreso', 'kind' => 'panoramica'];
                     }
                     if ($plaUrl !== '') {
-                        $slides[] = ['src' => $plaUrl, 'short' => 'Placa', 'title' => '🔍 Placa', 'kind' => 'placa'];
+                        $slides[] = ['src' => $plaUrl, 'short' => 'Placa', 'title' => 'Placa', 'kind' => 'placa'];
+                    }
+                    if ($choUrl !== '') {
+                        $slides[] = ['src' => $choUrl, 'short' => 'Chofer', 'title' => 'Chofer', 'kind' => 'panoramica'];
                     }
                     if ($salUrl !== '') {
-                        $slides[] = ['src' => $salUrl, 'short' => 'Salida', 'title' => '📸 Salida', 'kind' => 'panoramica'];
+                        $slides[] = ['src' => $salUrl, 'short' => 'Salida', 'title' => 'Salida', 'kind' => 'panoramica'];
                     }
                     $slideCount = count($slides);
                     ?>
@@ -402,7 +411,7 @@ $resetHref   = ($vista === 'galeria') ? 'bitacora.php?vista=galeria' : 'bitacora
                              <?php if ($slideCount > 1): ?>onclick="stepGallerySlide(<?php echo $rid; ?>, 1, event)" title="Clic para pasar a la siguiente foto"<?php endif; ?>>
                             <?php if ($slideCount === 0): ?>
                                 <div class="gallery-no-photo">
-                                    <span class="no-photo-icon">📷</span>
+                                    <span class="no-photo-icon"><?php echo sigav_icon('camera', 28); ?></span>
                                     <span>Evidencia no disponible</span>
                                 </div>
                             <?php else: ?>
@@ -446,18 +455,20 @@ $resetHref   = ($vista === 'galeria') ? 'bitacora.php?vista=galeria' : 'bitacora
                                     <button type="button" class="btn-icon-edit"
                                             id="gallery-edit-btn-<?php echo $rid; ?>"
                                             title="Corregir lectura de placa"
-                                            onclick="openCorregirModal(<?php echo $rid; ?>, '<?php echo htmlspecialchars($r['placa'], ENT_QUOTES, 'UTF-8'); ?>')">✏️</button>
+                                            onclick="openCorregirModal(<?php echo $rid; ?>, '<?php echo htmlspecialchars($r['placa'], ENT_QUOTES, 'UTF-8'); ?>')">
+                                        <?php echo sigav_icon('clipboard', 13); ?>
+                                    </button>
                                     <span class="gallery-id-tag">#<?php echo $rid; ?></span>
                                 </div>
-                                <button type="button" class="btn btn-outline btn-xs" onclick="showEvidence(<?php echo $rid; ?>)" title="Ampliar todas las capturas">
-                                    🔍 Ampliar
+                                <button type="button" class="btn btn-outline btn-xs" onclick="showEvidence(<?php echo $rid; ?>)" title="Ampliar todas las capturas" style="display:inline-flex;align-items:center;gap:4px;">
+                                    <?php echo sigav_icon('search', 12); ?> Ampliar
                                 </button>
                             </div>
 
                             <div class="gallery-specs-row">
-                                <span class="gallery-chip">🚗 <?php echo htmlspecialchars($r['tipo_vehiculo_ia'] ?: '-'); ?></span>
-                                <span class="gallery-chip">🎨 <?php echo htmlspecialchars($r['color_vehiculo'] ?: '-'); ?></span>
-                                <span class="gallery-chip">🎯 <?php echo $r['confianza_ia'] ? $r['confianza_ia'] . '%' : '-'; ?></span>
+                                <span class="gallery-chip"><?php echo sigav_icon('car', 12); ?> <?php echo htmlspecialchars($r['tipo_vehiculo_ia'] ?: '-'); ?></span>
+                                <span class="gallery-chip">Color: <?php echo htmlspecialchars($r['color_vehiculo'] ?: '-'); ?></span>
+                                <span class="gallery-chip">Conf: <?php echo $r['confianza_ia'] ? $r['confianza_ia'] . '%' : '-'; ?></span>
                                 <?php if ($r['hora_salida']): ?>
                                     <span class="badge badge-blue">Salida</span>
                                 <?php else: ?>
@@ -526,7 +537,7 @@ $resetHref   = ($vista === 'galeria') ? 'bitacora.php?vista=galeria' : 'bitacora
 <div class="modal-overlay" id="corregirPlacaModal">
     <div class="modal-box" style="max-width:440px;">
         <div class="modal-header">
-            <h3>✏️ Corregir Lectura de Placa</h3>
+            <h3 style="display:flex;align-items:center;gap:8px;"><?php echo sigav_icon('clipboard', 18); ?> Corregir Lectura de Placa</h3>
             <button class="modal-close" onclick="closeCorregirModal()" id="corregirCloseBtn">&times;</button>
         </div>
         <div class="modal-body">

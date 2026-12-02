@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  sigav-db:
+    image: mariadb:10.4
+    container_name: sigav-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: sigav_password_root_2026
+      MYSQL_DATABASE: uagrm_control_vehicular
+      MYSQL_USER: sigav_user
+      MYSQL_PASSWORD: sigav_pass_2026
+    volumes:
+      - sigav_mariadb_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/01_install.sql:ro
+    ports:
+      - "127.0.0.1:3307:3306"
+
+  sigav-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sigav-web
+    restart: always
+    environment:
+      DB_HOST: sigav-db
+      DB_NAME: uagrm_control_vehicular
+      DB_USER: sigav_user
+      DB_PASS: sigav_pass_2026
+      IA_HOST: host.docker.internal
+      IA_PORT: 5005
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8080:80"
+    depends_on:
+      - sigav-db
+    volumes:
+      - ./sigav-web:/var/www/html
+
+  sigav-caddy:
+    image: caddy:2-alpine
+    container_name: sigav-caddy
+    restart: always
+    ports:
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - sigav_caddy_data:/data
+      - sigav_caddy_config:/config
+    depends_on:
+      - sigav-web
+
+volumes:
+  sigav_mariadb_data:
+  sigav_caddy_data:
+  sigav_caddy_config:

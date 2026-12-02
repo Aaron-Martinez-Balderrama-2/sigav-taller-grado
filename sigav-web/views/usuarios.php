@@ -116,7 +116,7 @@ $roles = $pdo->query("SELECT * FROM roles ORDER BY id")->fetchAll();
 <!-- Tabla de Usuarios -->
 <div class="table-wrapper">
     <div class="table-header">
-        <h3>👥 Usuarios del Sistema (<?php echo count($usuarios); ?>)</h3>
+        <h3 style="display:flex;align-items:center;gap:8px;"><?php echo sigav_icon('user', 20); ?> Usuarios del Sistema (<?php echo count($usuarios); ?>)</h3>
         <div class="table-actions">
             <button type="button" class="btn btn-primary btn-sm" onclick="openCreateUserModal()" id="newUserBtn">
                 + Crear Usuario
@@ -152,13 +152,14 @@ $roles = $pdo->query("SELECT * FROM roles ORDER BY id")->fetchAll();
                     <td>
                         <div style="display:flex;align-items:center;gap:6px;">
                             <button type="button" class="btn btn-outline btn-sm"
-                                    style="padding:4px 10px;font-size:0.74rem;"
+                                    style="padding:4px 10px;font-size:0.74rem;display:inline-flex;align-items:center;gap:4px;"
                                     data-id="<?php echo (int) $u['id']; ?>"
                                     data-nombres="<?php echo htmlspecialchars($u['nombres'], ENT_QUOTES, 'UTF-8'); ?>"
                                     data-usuario="<?php echo htmlspecialchars($u['usuario'], ENT_QUOTES, 'UTF-8'); ?>"
                                     data-rol="<?php echo (int) $u['id_rol']; ?>"
                                     onclick="openEditUserModal(this)">
-                                ✏️ Editar
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                Editar
                             </button>
                             <?php if ((int) $u['id'] !== $currentUserId): ?>
                                 <form method="POST" action="" style="display:inline-block;">
@@ -167,7 +168,7 @@ $roles = $pdo->query("SELECT * FROM roles ORDER BY id")->fetchAll();
                                     <button type="submit"
                                             class="btn btn-sm <?php echo $u['estado'] ? 'btn-danger' : 'btn-success'; ?>"
                                             style="padding:4px 10px;font-size:0.74rem;">
-                                        <?php echo $u['estado'] ? '⏸️ Desactivar' : '▶️ Activar'; ?>
+                                        <?php echo $u['estado'] ? 'Desactivar' : 'Activar'; ?>
                                     </button>
                                 </form>
                             <?php else: ?>
